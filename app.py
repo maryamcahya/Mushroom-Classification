@@ -27,29 +27,199 @@ st.warning(
 )
 
 # Daftar fitur dan kategori
-options = {
-    'cap-shape': ['b', 'c', 'x', 'f', 'k', 's'],
-    'cap-surface': ['f', 'g', 'y', 's'],
-    'cap-color': ['n', 'b', 'c', 'g', 'r', 'p', 'u', 'e', 'w', 'y'],
-    'bruises': ['t', 'f'],
-    'odor': ['a', 'l', 'c', 'y', 'f', 'm', 'n', 'p', 's'],
-    'gill-attachment': ['a', 'd', 'f', 'n'],
-    'gill-spacing': ['c', 'w', 'd'],
-    'gill-size': ['b', 'n'],
-    'gill-color': ['k', 'n', 'b', 'h', 'g', 'r', 'o', 'p', 'u', 'e', 'w', 'y'],
-    'stalk-shape': ['e', 't'],
-    'stalk-root': ['b', 'c', 'u', 'e', 'z', 'r', '?'],
-    'stalk-surface-above-ring': ['f', 'y', 'k', 's'],
-    'stalk-surface-below-ring': ['f', 'y', 'k', 's'],
-    'stalk-color-above-ring': ['n', 'b', 'c', 'g', 'o', 'p', 'e', 'w', 'y'],
-    'stalk-color-below-ring': ['n', 'b', 'c', 'g', 'o', 'p', 'e', 'w', 'y'],
-    'veil-type': ['p', 'u'],
-    'veil-color': ['n', 'o', 'w', 'y'],
-    'ring-number': ['n', 'o', 't'],
-    'ring-type': ['c', 'e', 'f', 'l', 'n', 'p', 's', 'z'],
-    'spore-print-color': ['k', 'n', 'b', 'h', 'r', 'o', 'u', 'w', 'y'],
-    'population': ['a', 'c', 'n', 's', 'v', 'y'],
-    'habitat': ['g', 'l', 'm', 'p', 'u', 'w', 'd']
+# Mapping kode kategori menjadi nama yang mudah dipahami
+labels = {
+    'cap-shape': {
+        'b': 'Bell (Bentuk Lonceng)',
+        'c': 'Conical (Kerucut)',
+        'x': 'Convex (Cembung)',
+        'f': 'Flat (Datar)',
+        'k': 'Knobbed (Berbonggol)',
+        's': 'Sunken (Cekung)'
+    },
+
+    'cap-surface': {
+        'f': 'Fibrous (Berserat)',
+        'g': 'Grooves (Beralur)',
+        'y': 'Scaly (Bersisik)',
+        's': 'Smooth (Halus)'
+    },
+
+    'cap-color': {
+        'n': 'Brown (Cokelat)',
+        'b': 'Buff (Krem)',
+        'c': 'Cinnamon (Kayu Manis)',
+        'g': 'Gray (Abu-abu)',
+        'r': 'Green (Hijau)',
+        'p': 'Pink (Merah Muda)',
+        'u': 'Purple (Ungu)',
+        'e': 'Red (Merah)',
+        'w': 'White (Putih)',
+        'y': 'Yellow (Kuning)'
+    },
+
+    'bruises': {
+        't': 'Yes (Memiliki Bekas Memar)',
+        'f': 'No (Tidak Memiliki Bekas Memar)'
+    },
+
+    'odor': {
+        'a': 'Almond (Almond)',
+        'l': 'Anise (Adas Manis)',
+        'c': 'Creosote (Kreosot)',
+        'y': 'Fishy (Bau Ikan)',
+        'f': 'Foul (Bau Busuk)',
+        'm': 'Musty (Bau Apek)',
+        'n': 'None (Tidak Berbau)',
+        'p': 'Pungent (Bau Menyengat)',
+        's': 'Spicy (Bau Rempah)'
+    },
+
+    'gill-attachment': {
+        'a': 'Attached (Melekat)',
+        'd': 'Descending (Menurun)',
+        'f': 'Free (Bebas)',
+        'n': 'Notched (Berlekuk)'
+    },
+
+    'gill-spacing': {
+        'c': 'Close (Rapat)',
+        'w': 'Crowded (Sangat Rapat)',
+        'd': 'Distant (Berjarak)'
+    },
+
+    'gill-size': {
+        'b': 'Broad (Lebar)',
+        'n': 'Narrow (Sempit)'
+    },
+
+    'gill-color': {
+        'k': 'Black (Hitam)',
+        'n': 'Brown (Cokelat)',
+        'b': 'Buff (Krem)',
+        'h': 'Chocolate (Cokelat Tua)',
+        'g': 'Gray (Abu-abu)',
+        'r': 'Green (Hijau)',
+        'o': 'Orange (Oranye)',
+        'p': 'Pink (Merah Muda)',
+        'u': 'Purple (Ungu)',
+        'e': 'Red (Merah)',
+        'w': 'White (Putih)',
+        'y': 'Yellow (Kuning)'
+    },
+
+    'stalk-shape': {
+        'e': 'Enlarging (Membesar)',
+        't': 'Tapering (Meruncing)'
+    },
+
+    'stalk-root': {
+        'b': 'Bulbous (Menggelembung)',
+        'c': 'Club (Berbentuk Gada)',
+        'u': 'Cup (Berbentuk Cawan)',
+        'e': 'Equal (Seragam)',
+        'z': 'Rhizomorphs (Rizomorf)',
+        'r': 'Rooted (Berakar)',
+        '?': 'Unknown (Tidak Diketahui)'
+    },
+
+    'stalk-surface-above-ring': {
+        'f': 'Fibrous (Berserat)',
+        'y': 'Scaly (Bersisik)',
+        'k': 'Silky (Seperti Sutra)',
+        's': 'Smooth (Halus)'
+    },
+
+    'stalk-surface-below-ring': {
+        'f': 'Fibrous (Berserat)',
+        'y': 'Scaly (Bersisik)',
+        'k': 'Silky (Seperti Sutra)',
+        's': 'Smooth (Halus)'
+    },
+
+    'stalk-color-above-ring': {
+        'n': 'Brown (Cokelat)',
+        'b': 'Buff (Krem)',
+        'c': 'Cinnamon (Kayu Manis)',
+        'g': 'Gray (Abu-abu)',
+        'o': 'Orange (Oranye)',
+        'p': 'Pink (Merah Muda)',
+        'e': 'Red (Merah)',
+        'w': 'White (Putih)',
+        'y': 'Yellow (Kuning)'
+    },
+
+    'stalk-color-below-ring': {
+        'n': 'Brown (Cokelat)',
+        'b': 'Buff (Krem)',
+        'c': 'Cinnamon (Kayu Manis)',
+        'g': 'Gray (Abu-abu)',
+        'o': 'Orange (Oranye)',
+        'p': 'Pink (Merah Muda)',
+        'e': 'Red (Merah)',
+        'w': 'White (Putih)',
+        'y': 'Yellow (Kuning)'
+    },
+
+    'veil-type': {
+        'p': 'Partial (Parsial)',
+        'u': 'Universal (Universal)'
+    },
+
+    'veil-color': {
+        'n': 'Brown (Cokelat)',
+        'o': 'Orange (Oranye)',
+        'w': 'White (Putih)',
+        'y': 'Yellow (Kuning)'
+    },
+
+    'ring-number': {
+        'n': 'None (Tidak Ada)',
+        'o': 'One (Satu)',
+        't': 'Two (Dua)'
+    },
+
+    'ring-type': {
+        'c': 'Cobwebby (Seperti Jaring)',
+        'e': 'Evanescent (Mudah Menghilang)',
+        'f': 'Flaring (Melebar)',
+        'l': 'Large (Besar)',
+        'n': 'None (Tidak Ada)',
+        'p': 'Pendant (Menggantung)',
+        's': 'Sheathing (Menyelubungi)',
+        'z': 'Zone (Berzona)'
+    },
+
+    'spore-print-color': {
+        'k': 'Black (Hitam)',
+        'n': 'Brown (Cokelat)',
+        'b': 'Buff (Krem)',
+        'h': 'Chocolate (Cokelat Tua)',
+        'r': 'Green (Hijau)',
+        'o': 'Orange (Oranye)',
+        'u': 'Purple (Ungu)',
+        'w': 'White (Putih)',
+        'y': 'Yellow (Kuning)'
+    },
+
+    'population': {
+        'a': 'Abundant (Melimpah)',
+        'c': 'Clustered (Mengelompok)',
+        'n': 'Numerous (Banyak)',
+        's': 'Scattered (Tersebar)',
+        'v': 'Several (Beberapa)',
+        'y': 'Solitary (Tunggal)'
+    },
+
+    'habitat': {
+        'g': 'Grasses (Area Rumput)',
+        'l': 'Leaves (Daun-daunan)',
+        'm': 'Meadows (Padang Rumput)',
+        'p': 'Paths (Jalur atau Jalan)',
+        'u': 'Urban (Area Perkotaan)',
+        'w': 'Waste (Area Limbah)',
+        'd': 'Woods (Hutan)'
+    }
 }
 
 # Form input
@@ -61,7 +231,8 @@ with st.form("mushroom_form"):
     for feature, values in options.items():
         input_data[feature] = st.selectbox(
             feature.replace('-', ' ').title(),
-            values
+            options=values,
+            format_func=lambda code, f=feature: labels[f][code]
         )
 
     submitted = st.form_submit_button("Prediksi Jamur")
