@@ -4,18 +4,27 @@ import pandas as pd
 import numpy as np
 import joblib
 
-# Memuat model
-model = joblib.load("mushroom_final_pipeline.joblib")
+# =========================
+# 1. MEMUAT MODEL
+# =========================
+@st.cache_resource
+def load_model():
+    return joblib.load("mushroom_final_pipeline.joblib")
 
-# Konfigurasi halaman
+model = load_model()
+
+
+# =========================
+# 2. KONFIGURASI HALAMAN
+# =========================
 st.set_page_config(
     page_title="Mushroom Classification",
     page_icon="🍄",
     layout="centered"
 )
 
-# Judul aplikasi
 st.title("🍄 Mushroom Classification")
+
 st.write(
     "Aplikasi untuk mengklasifikasikan karakteristik jamur "
     "menggunakan algoritma Random Forest."
@@ -26,8 +35,10 @@ st.warning(
     "Prediksi tidak boleh dijadikan dasar untuk mengonsumsi jamur."
 )
 
-# Daftar fitur dan kategori
-# Mapping kode kategori menjadi nama yang mudah dipahami
+
+# =========================
+# 3. LABEL KATEGORI
+# =========================
 labels = {
     'cap-shape': {
         'b': 'Bell (Bentuk Lonceng)',
@@ -222,45 +233,102 @@ labels = {
     }
 }
 
-# Form input
+
+# =========================
+# 4. FORM INPUT
+# =========================
 st.subheader("Masukkan Karakteristik Jamur")
 
 with st.form("mushroom_form"):
+
     input_data = {}
 
-    for feature, values in options.items():
+    for feature, label_map in labels.items():
+
+        values = list(label_map.keys())
+
         input_data[feature] = st.selectbox(
             feature.replace('-', ' ').title(),
             options=values,
             format_func=lambda code, f=feature: labels[f][code]
         )
 
-    submitted = st.form_submit_button("Prediksi Jamur")
+    submitted = st.form_submit_button(
+        "🔍 Prediksi Jamur",
+        use_container_width=True
+    )
 
-# Prediksi
+
+# =========================
+# 5. PROSES PREDIKSI
+# =========================
 if submitted:
+
     df_input = pd.DataFrame([input_data])
+
     df_input = df_input.replace('?', np.nan)
 
     prediction = model.predict(df_input)[0]
+
     probabilities = model.predict_proba(df_input)[0]
 
-    st.subheader("Hasil Prediksi")
+    classes = model.classes_
 
-    # Asumsi LabelEncoder: edible = 0, poisonous = 1
-    if prediction == 0:
-        st.success("Prediksi: Edible (Bisa Dimakan)")
+    # Mapping kelas target
+    def get_class_name(class_value):
+
+        value = str(class_value).lower()
+
+        if value in ['0', 'e', 'edible']:
+            return "Edible (Bisa Dimakan)"
+
+        elif value in ['1', 'p', 'poisonous']:
+            return "Poisonous (Beracun)"
+
+        else:
+            return str(class_value)
+
+    # Menentukan hasil prediksi
+    predicted_label = get_class_name(prediction)
+
+    st.divider()
+
+    st.subheader("🍄 Hasil Prediksi")
+
+    if predicted_label == "Edible (Bisa Dimakan)":
+
+        st.success(
+            f"Prediksi Model: {predicted_label}"
+        )
+
+    elif predicted_label == "Poisonous (Beracun)":
+
+        st.error(
+            f"Prediksi Model: {predicted_label}"
+        )
+
     else:
-        st.error("Prediksi: Poisonous (Beracun)")
 
-    st.write("Probabilitas setiap kelas:")
+        st.info(
+            f"Prediksi Model: {predicted_label}"
+        )
 
-    st.write(f"Edible: {probabilities[0] * 100:.2f}%")
-    st.write(f"Poisonous: {probabilities[1] * 100:.2f}%")
+    # =========================
+    # 6. PROBABILITAS
+    # =========================
+    st.subheader("Probabilitas Prediksi")
 
-    st.progress(float(probabilities[prediction]))
+    for class_value, probability in zip(classes, probabilities):
+
+        class_name = get_class_name(class_value)
+
+        st.write(
+            f"**{class_name}: {probability * 100:.2f}%**"
+        )
+
+        st.progress(float(probability))
 
     st.caption(
-        "Hasil ini merupakan prediksi model dan bukan jaminan "
-        "keamanan jamur untuk dikonsumsi."
+        "Hasil prediksi merupakan keluaran model machine learning "
+        "dan bukan jaminan keamanan jamur untuk dikonsumsi."
     )
